@@ -1,0 +1,48 @@
+.pr-team-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  margin-bottom: 12px;
+  padding: 8px 0;
+}
+
+.pr-team-button {
+  padding: 8px 16px;
+  background-color: #0052cc;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pr-team-button:hover {
+  background-color: #0065ff;
+}
+
+.pr-team-button:active {
+  background-color: #003884;
+}
+
+.pr-team-button:focus {
+  outline: 2px solid #4c9aff;
+  outline-offset: 2px;
+}
+
+.pr-team-button-success {
+  background-color: #36b37e !important;
+}
+
+.pr-team-button-clear {
+  background-color: #6c757d;
+}
+
+.pr-team-button-clear:hover {
+  background-color: #5a6268;
+}
+
+.pr-team-button-clear:active {
+  background-color: #545b62;
+}
