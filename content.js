@@ -10,7 +10,7 @@ function waitForElement(selectors, callback) {
           return;
         }
       } catch (e) {
-        console.log('Invalid selector:', selector);
+
       }
     }
   });
@@ -30,18 +30,15 @@ function waitForElement(selectors, callback) {
         return;
       }
     } catch (e) {
-      console.log('Invalid selector:', selector);
+
     }
   }
 }
 
 // Add reviewers by username
 function addReviewers(usernames) {
-  console.log('Attempting to add reviewers:', usernames);
-
-  // Function to find and click a single reviewer
   function clickReviewer(username) {
-    // Try multiple selectors for reviewer options - specifically for Bitbucket's react-select
+    // Try multiple selector strategies for the User Picker component
     let reviewerOptions = document.querySelectorAll('#react-select-BitbucketPullRequestReviewers-listbox [role="option"]');
 
     if (reviewerOptions.length === 0) {
@@ -49,85 +46,85 @@ function addReviewers(usernames) {
     }
 
     if (reviewerOptions.length === 0) {
+      reviewerOptions = document.querySelectorAll('[id*="-listbox"] [role="option"]');
+    }
+
+    if (reviewerOptions.length === 0) {
+      reviewerOptions = document.querySelectorAll('[role="listbox"] [role="option"]');
+    }
+
+    if (reviewerOptions.length === 0) {
       reviewerOptions = document.querySelectorAll('[role="option"]');
     }
 
-    console.log('Found reviewer options:', reviewerOptions.length);
-
-    // Find the option that matches the username
+    // Match the username
     for (const option of reviewerOptions) {
       const optionText = option.textContent.toLowerCase();
       if (optionText.includes(username.toLowerCase())) {
-        console.log('Clicking option for:', username);
         option.click();
         return true;
       }
     }
-    console.log('Could not find option for:', username);
     return false;
   }
 
 
   usernames.forEach((username, index) => {
     setTimeout(() => {
-      // Re-open dropdown before each click (in case it closed)
       openReviewerDropdown();
       setTimeout(() => {
         clickReviewer(username);
       }, 100);
-    }, index * 300);
+    }, index * 200);
   });
 }
 
-// Function to open the reviewer dropdown
+
 function openReviewerDropdown() {
-  // Try multiple selectors
+  // Try multiple selectors for the User Picker component
   const selectors = [
     '[id*="react-select-BitbucketPullRequestReviewers"]',
     '[class*="react-select-BitbucketPullRequestReviewers"]',
     '[data-testid="pr-create-reviewers-field"]',
     '[name="reviewers"]',
     'input[placeholder*="reviewer" i]',
-    'input[aria-label*="reviewer" i]'
+    'input[aria-label*="reviewer" i]',
+    // Additional selectors for User Picker
+    '[class*="user-picker"] input',
+    '[role="combobox"]'
   ];
 
   for (const selector of selectors) {
     try {
       const reviewerField = document.querySelector(selector);
       if (reviewerField) {
-        console.log('Found reviewer field with selector:', selector);
         reviewerField.click();
         reviewerField.focus();
 
         // Also try to find and click the input inside
-        const input = reviewerField.querySelector('input') || reviewerField.parentElement.querySelector('input');
+        const input = reviewerField.querySelector('input') || reviewerField.parentElement?.querySelector('input') || (reviewerField.tagName === 'INPUT' ? reviewerField : null);
         if (input) {
           input.click();
           input.focus();
+          // Trigger input event to open dropdown
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
         }
         return true;
       }
     } catch (e) {
-      console.log('Error with selector:', selector, e);
+      // Ignore errors
     }
   }
 
-  console.log('Could not find reviewer field');
   return false;
 }
 
 // Create and insert team buttons
 async function createTeamButtons() {
-  console.log('createTeamButtons called');
-
   // Load teams from storage
-  const result = await chrome.storage.sync.get(['teams']);
-  const TEAMS = result.teams || {};
-
-  if (Object.keys(TEAMS).length === 0) {
-    console.log('No teams configured');
-    return;
-  }
+  let result = await chrome.storage.sync.get(['teams']);
+  let TEAMS = result.teams || {};
 
   // Try multiple selectors to find the reviewers section
   const selectors = [
@@ -136,22 +133,21 @@ async function createTeamButtons() {
     '[data-testid="pr-create-reviewers-field"]',
     '[name="reviewers"]',
     'input[placeholder*="reviewer" i]',
-    'input[aria-label*="reviewer" i]'
+    'input[aria-label*="reviewer" i]',
+    '[class*="user-picker"]',
+    '[role="combobox"]'
   ];
 
   let reviewerField = null;
-  let foundSelector = null;
 
   for (const selector of selectors) {
     try {
       reviewerField = document.querySelector(selector);
       if (reviewerField) {
-        foundSelector = selector;
-        console.log('Found reviewer field with selector:', selector);
         break;
       }
     } catch (e) {
-      console.log('Invalid selector:', selector);
+      // Ignore errors
     }
   }
 
@@ -161,29 +157,37 @@ async function createTeamButtons() {
     for (const label of labels) {
       if (label.textContent.toLowerCase().includes('reviewer')) {
         reviewerField = label.parentElement;
-        foundSelector = 'label with "reviewer" text';
-        console.log('Found reviewer field via label');
         break;
       }
     }
   }
 
   if (!reviewerField) {
-    console.log('Reviewer field not found, retrying...');
     setTimeout(createTeamButtons, 1000);
     return;
   }
 
   // Check if buttons already exist
-  if (document.querySelector('.pr-team-buttons')) {
-    console.log('Buttons already exist');
-    return;
+  const existingButtons = document.querySelector('.pr-team-buttons');
+  if (existingButtons) {
+    existingButtons.remove();
   }
 
   // Create button container
   const buttonContainer = document.createElement('div');
   buttonContainer.className = 'pr-team-buttons';
 
+  // Check if teams are configured
+  if (Object.keys(TEAMS).length === 0) {
+    const message = document.createElement('div');
+    message.className = 'pr-team-message';
+    message.innerHTML = 'No reviewer teams added. <a href="#" id="open-settings-link">Configure teams</a>';
+    message.querySelector('#open-settings-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      chrome.runtime.openOptionsPage();
+    });
+    buttonContainer.appendChild(message);
+  } else {
     // Create buttons dynamically from TEAMS object
     Object.entries(TEAMS).forEach(([teamKey, teamMembers]) => {
       const button = document.createElement('button');
@@ -196,7 +200,6 @@ async function createTeamButtons() {
       button.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        console.log(`${buttonText} button clicked`);
 
         // Show success feedback
         button.classList.add('pr-team-button-success');
@@ -207,100 +210,95 @@ async function createTeamButtons() {
         openReviewerDropdown();
         setTimeout(() => {
           addReviewers(teamMembers);
-        }, 500);
+        }, 200);
       });
 
       buttonContainer.appendChild(button);
     });
 
-  // Create Clear button
-  const clearButton = document.createElement('button');
-  clearButton.textContent = 'Clear';
-  clearButton.className = 'pr-team-button pr-team-button-clear';
-  clearButton.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    console.log('Clear button clicked');
+    // Create Clear button
+    const clearButton = document.createElement('button');
+    clearButton.textContent = 'Clear';
+    clearButton.className = 'pr-team-button pr-team-button-clear';
+    clearButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    // Find and click all selected reviewers to remove them
-    // Try multiple selectors for the remove buttons
-    let removeButtons = document.querySelectorAll('[class*="MultiValue"] [class*="MultiValueRemove"]');
+      // Find and click all selected reviewers to remove them
+      // Try multiple selectors for the remove buttons
+      let removeButtons = document.querySelectorAll('[class*="MultiValue"] [class*="MultiValueRemove"]');
 
-    if (removeButtons.length === 0) {
-      // Try alternative selectors
-      removeButtons = document.querySelectorAll('[class*="multiValue"] [class*="remove"]');
-    }
+      if (removeButtons.length === 0) {
+        // Try alternative selectors
+        removeButtons = document.querySelectorAll('[class*="multiValue"] [class*="remove"]');
+      }
 
-    if (removeButtons.length === 0) {
-      // Try finding the close/remove icons
-      removeButtons = document.querySelectorAll('[class*="select"] [role="button"][aria-label*="Remove" i]');
-    }
+      if (removeButtons.length === 0) {
+        // Try finding the close/remove icons
+        removeButtons = document.querySelectorAll('[class*="select"] [role="button"][aria-label*="Remove" i]');
+      }
 
-    console.log('Found remove buttons:', removeButtons.length);
-
-    removeButtons.forEach((removeButton, index) => {
-      setTimeout(() => {
-        removeButton.click();
-      }, index * 50);
+      removeButtons.forEach((removeButton, index) => {
+        setTimeout(() => {
+          removeButton.click();
+        }, index * 50);
+      });
     });
-  });
 
-  // Add Clear button to container
-  buttonContainer.appendChild(clearButton);
-
-  // Insert before the reviewer field - find the parent container
-  // Look for the form field container that wraps the reviewer selector
-  let insertTarget = reviewerField;
-
-  // Try to find the parent form field wrapper
-  let parent = reviewerField.parentElement;
-  while (parent && parent !== document.body) {
-    // Look for common Bitbucket form field wrapper classes
-    if (parent.classList.contains('field-group') ||
-        parent.classList.contains('form-field') ||
-        parent.tagName === 'LABEL' ||
-        (parent.previousElementSibling && parent.previousElementSibling.tagName === 'LABEL')) {
-      insertTarget = parent;
-      break;
-    }
-    parent = parent.parentElement;
+    // Add Clear button to container
+    buttonContainer.appendChild(clearButton);
   }
 
-  insertTarget.parentNode.insertBefore(buttonContainer, insertTarget);
+  // Find the proper container to insert buttons
+  // Try to find the specific reviewer multi-select message container
+  let insertionPoint = document.querySelector('#react-select-BitbucketPullRequestReviewers-multi-message');
 
-  console.log('Team buttons added successfully');
+  if (!insertionPoint) {
+    // Fallback: try without the exact ID
+    insertionPoint = document.querySelector('[id*="BitbucketPullRequestReviewers-multi-message"]');
+  }
+
+  if (!insertionPoint) {
+    // Try data-testid container as another fallback
+    insertionPoint = document.querySelector('[data-testid="create-PR-reviewers"]');
+  }
+
+  if (!insertionPoint) {
+    setTimeout(createTeamButtons, 1000);
+    return;
+  }
+
+  // Insert the buttons before the insertion point
+  insertionPoint.parentNode.insertBefore(buttonContainer, insertionPoint);
 }
 
 // Initialize the extension
 async function init() {
-  console.log('PR Reviewer Groups extension initialized');
-  console.log('Current URL:', window.location.href);
-
-  // Try multiple approaches to find the reviewer field
+  // Trying a few different selectors to find the reviewer field
   const selectors = [
     '[id*="react-select-BitbucketPullRequestReviewers"]',
     '[class*="react-select"]',
     '[data-testid="pr-create-reviewers-field"]',
     '[name="reviewers"]',
-    'input[placeholder*="reviewer" i]'
+    'input[placeholder*="reviewer" i]',
+    '[class*="user-picker"]',
+    '[role="combobox"]'
   ];
 
   // Wait for the reviewer field to be available
   waitForElement(selectors, (element, selector) => {
-    console.log('Reviewer field found with selector:', selector);
     setTimeout(createTeamButtons, 500);
   });
 
   // Also try after a delay
   setTimeout(() => {
     if (!document.querySelector('.pr-team-buttons')) {
-      console.log('Buttons not found after 2s, trying again...');
       createTeamButtons();
     }
   }, 2000);
 }
 
-// Run initialization
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {

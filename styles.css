@@ -36,13 +36,34 @@
 }
 
 .pr-team-button-clear {
-  background-color: #6c757d;
+  color: #6c757d;
+  background-color: transparent;
+  border: 1px solid
 }
 
 .pr-team-button-clear:hover {
-  background-color: #5a6268;
+  background-color: #f6f6f6;
 }
 
 .pr-team-button-clear:active {
   background-color: #545b62;
+}
+
+.pr-team-message {
+  padding: 10px 16px;
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.pr-team-message a {
+  color: #0052cc;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pr-team-message a:hover {
+  color: #0065ff;
 }

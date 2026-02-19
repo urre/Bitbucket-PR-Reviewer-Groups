@@ -1,18 +1,22 @@
-// Default teams configuration
+
+// This is a example structure/fallback.
+// Teams are managed in the Extention Settings page.
+// Open the settings page by clicking on the extension icon and selecting "Options". Here you can edit or add team members.
+
 const DEFAULT_TEAMS = {
   UI_TEAM: [
-    'Vahagn Grigoryan',
-    'Aleix Suau',
-    'Liya Mary Antony',
-    'Anan Tariq'
+    'john.doe',
+    'Jane smith',
+    'bob.johnson',
+    'alice williams'
   ],
   QA: [
-    'SAndeep Pilla',
-    'Sathya Duraisamy'
+    'sarah chen',
+    'michael brown'
   ]
 };
 
-// Load teams from storage
+
 function loadTeams() {
   return new Promise((resolve) => {
     chrome.storage.sync.get(['teams'], (result) => {
@@ -21,7 +25,7 @@ function loadTeams() {
   });
 }
 
-// Save teams to storage
+
 function saveTeams(teams) {
   return new Promise((resolve) => {
     chrome.storage.sync.set({ teams }, () => {
@@ -30,7 +34,7 @@ function saveTeams(teams) {
   });
 }
 
-// Create a team item element
+
 function createTeamItem(teamName, members) {
   const div = document.createElement('div');
   div.className = 'team-item';
@@ -44,7 +48,7 @@ function createTeamItem(teamName, members) {
     <div class="members-hint">Enter Bitbucket usernames exactly as they appear</div>
   `;
 
-  // Remove team button handler
+
   div.querySelector('.remove-team-btn').addEventListener('click', () => {
     div.remove();
   });
@@ -52,7 +56,7 @@ function createTeamItem(teamName, members) {
   return div;
 }
 
-// Render teams
+
 async function renderTeams() {
   const teams = await loadTeams();
   const container = document.getElementById('teams-container');
@@ -63,7 +67,7 @@ async function renderTeams() {
   });
 }
 
-// Get teams from UI
+
 function getTeamsFromUI() {
   const teams = {};
   const teamItems = document.querySelectorAll('.team-item');
@@ -86,7 +90,7 @@ function getTeamsFromUI() {
   return teams;
 }
 
-// Show status message
+
 function showStatus(message, isSuccess = true) {
   const statusEl = document.getElementById('status-message');
   statusEl.textContent = message;
@@ -97,17 +101,24 @@ function showStatus(message, isSuccess = true) {
   }, 3000);
 }
 
-// Initialize
+
 document.addEventListener('DOMContentLoaded', async () => {
+
+  const result = await chrome.storage.sync.get(['teams']);
+  if (!result.teams || Object.keys(result.teams).length === 0) {
+    console.log('No teams found in storage, saving defaults');
+    await saveTeams(DEFAULT_TEAMS);
+  }
+
   await renderTeams();
 
-  // Add team button
+
   document.getElementById('add-team-btn').addEventListener('click', () => {
     const container = document.getElementById('teams-container');
     container.appendChild(createTeamItem('NEW_TEAM', []));
   });
 
-  // Save button
+
   document.getElementById('save-btn').addEventListener('click', async () => {
     try {
       const teams = getTeamsFromUI();
@@ -120,7 +131,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await saveTeams(teams);
       showStatus('Settings saved successfully!');
 
-      // Reload the page after a short delay to show updated teams
+
       setTimeout(() => {
         renderTeams();
       }, 1000);
@@ -129,7 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Reset button
+
   document.getElementById('reset-btn').addEventListener('click', async () => {
     if (confirm('Reset all teams to default values?')) {
       try {

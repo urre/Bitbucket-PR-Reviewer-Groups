@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "PR Reviewer Groups",
-  "version": "1.0.0",
-  "description": "Organize and quickly add reviewer groups when creating pull requests on Bitbucket",
+  "version": "1.0.3",
+  "description": "Add reviewer groups when creating pull requests on Bitbucket",
+  "author": "Urban Sanden",
   "permissions": [
     "activeTab",
     "storage"

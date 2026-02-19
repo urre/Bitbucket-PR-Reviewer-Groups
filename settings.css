@@ -4,47 +4,92 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* Colors */
+  --color-primary: #0052cc;
+  --color-primary-hover: #0065ff;
+  --color-primary-active: #003884;
+  --color-success: #36b37e;
+  --color-danger: #dc3545;
+  --color-danger-hover: #c82333;
+  --color-secondary: #6c757d;
+  --color-secondary-hover: #5a6268;
+  --color-secondary-active: #545b62;
+  --color-text: #333;
+  --color-text-muted: #6c757d;
+  --color-text-light: #495057;
+  --color-background: #f5f5f5;
+  --color-white: white;
+  --color-border: #dee2e6;
+  --color-border-light: #ced4da;
+  --color-field-bg: #f8f9fa;
+  --color-success-bg: #d4edda;
+  --color-success-text: #155724;
+  --color-success-border: #c3e6cb;
+  --color-error-bg: #f8d7da;
+  --color-error-text: #721c24;
+  --color-error-border: #f5c6cb;
+  --color-focus: rgba(0, 82, 204, 0.1);
+
+  /* Spacing */
+  --spacing-xs: 6px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 15px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 30px;
+
+  /* Border Radius */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-  background: #f5f5f5;
-  color: #333;
+  font-family: -apple-system, sans-serif;
+  background: var(--color-background);
+  color: var(--color-text);
   line-height: 1.6;
 }
 
 .container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px;
+  padding: var(--spacing-xl);
 }
 
 header {
-  background: white;
-  padding: 30px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: var(--color-white);
+  padding: var(--spacing-2xl);
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--spacing-xl);
+  box-shadow: var(--shadow-sm);
 }
 
 h1 {
-  color: #0052cc;
+  color: var(--color-primary);
   font-size: 28px;
-  margin-bottom: 8px;
+  margin-bottom: var(--spacing-sm);
 }
 
 .subtitle {
-  color: #6c757d;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
 main {
-  background: white;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: var(--color-white);
+  padding: var(--spacing-2xl);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
 }
 
 .section {
-  margin-bottom: 30px;
+  margin-bottom: var(--spacing-2xl);
 }
 
 .section:last-child {
@@ -53,74 +98,74 @@ main {
 
 h2 {
   font-size: 20px;
-  margin-bottom: 8px;
-  color: #333;
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text);
 }
 
 .description {
-  color: #6c757d;
+  color: var(--color-text-muted);
   font-size: 14px;
-  margin-bottom: 20px;
+  margin-bottom: var(--spacing-xl);
 }
 
 .team-item {
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
-  padding: 20px;
-  margin-bottom: 15px;
+  background: var(--color-field-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  margin-bottom: var(--spacing-lg);
 }
 
 .team-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 15px;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
 }
 
 .team-header input {
   flex: 1;
-  padding: 10px 12px;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
+  padding: 10px var(--spacing-md);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 500;
 }
 
 .team-header input:focus {
   outline: none;
-  border-color: #0052cc;
-  box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus);
 }
 
 .remove-team-btn {
-  padding: 8px 12px;
-  background: #dc3545;
-  color: white;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-danger);
+  color: var(--color-white);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 14px;
   transition: background 0.2s;
 }
 
 .remove-team-btn:hover {
-  background: #c82333;
+  background: var(--color-danger-hover);
 }
 
 .members-label {
   font-size: 14px;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: var(--spacing-sm);
   display: block;
-  color: #495057;
+  color: var(--color-text-light);
 }
 
 .members-input {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
+  padding: 10px var(--spacing-md);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
   font-size: 14px;
   font-family: monospace;
   min-height: 100px;
@@ -129,20 +174,20 @@ h2 {
 
 .members-input:focus {
   outline: none;
-  border-color: #0052cc;
-  box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus);
 }
 
 .members-hint {
   font-size: 12px;
-  color: #6c757d;
-  margin-top: 6px;
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-xs);
 }
 
 .btn {
-  padding: 10px 20px;
+  padding: 10px var(--spacing-xl);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -150,52 +195,51 @@ h2 {
 }
 
 .btn-primary {
-  background: #0052cc;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-white);
 }
 
 .btn-primary:hover {
-  background: #0065ff;
+  background: var(--color-primary-hover);
 }
 
 .btn-secondary {
-  background: #6c757d;
-  color: white;
+  background: var(--color-secondary);
+  color: var(--color-white);
 }
 
 .btn-secondary:hover {
-  background: #5a6268;
+  background: var(--color-secondary-hover);
 }
 
 #add-team-btn {
-  width: 100%;
   margin-top: 10px;
 }
 
 .actions {
   display: flex;
-  gap: 12px;
-  margin-bottom: 15px;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
 }
 
 .status-message {
-  padding: 12px;
-  border-radius: 4px;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
   font-size: 14px;
   text-align: center;
   display: none;
 }
 
 .status-message.success {
-  background: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  border: 1px solid var(--color-success-border);
   display: block;
 }
 
 .status-message.error {
-  background: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  border: 1px solid var(--color-error-border);
   display: block;
 }
