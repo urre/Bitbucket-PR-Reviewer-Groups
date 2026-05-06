@@ -122,8 +122,18 @@ function openReviewerDropdown() {
 
 // Create and insert team buttons
 async function createTeamButtons() {
-  // Load teams from storage
-  let result = await chrome.storage.sync.get(['teams']);
+  if (!isExtensionContextValid()) {
+    stopObserving();
+    return;
+  }
+
+  let result;
+  try {
+    result = await chrome.storage.sync.get(['teams']);
+  } catch (e) {
+    stopObserving();
+    return;
+  }
   let TEAMS = result.teams || {};
 
   // Try multiple selectors to find the reviewers section
@@ -163,7 +173,6 @@ async function createTeamButtons() {
   }
 
   if (!reviewerField) {
-    setTimeout(createTeamButtons, 1000);
     return;
   }
 
@@ -264,7 +273,6 @@ async function createTeamButtons() {
   }
 
   if (!insertionPoint) {
-    setTimeout(createTeamButtons, 1000);
     return;
   }
 
@@ -272,35 +280,73 @@ async function createTeamButtons() {
   insertionPoint.parentNode.insertBefore(buttonContainer, insertionPoint);
 }
 
-// Initialize the extension
-async function init() {
-  // Trying a few different selectors to find the reviewer field
-  const selectors = [
-    '[id*="react-select-BitbucketPullRequestReviewers"]',
-    '[class*="react-select"]',
-    '[data-testid="pr-create-reviewers-field"]',
-    '[name="reviewers"]',
-    'input[placeholder*="reviewer" i]',
-    '[class*="user-picker"]',
-    '[role="combobox"]'
-  ];
-
-  // Wait for the reviewer field to be available
-  waitForElement(selectors, (element, selector) => {
-    setTimeout(createTeamButtons, 500);
-  });
-
-  // Also try after a delay
-  setTimeout(() => {
-    if (!document.querySelector('.pr-team-buttons')) {
-      createTeamButtons();
-    }
-  }, 2000);
+function isCreatePRPage() {
+  return location.pathname.includes('/pull-requests/new');
 }
 
+function findInsertionPoint() {
+  return document.querySelector('#react-select-BitbucketPullRequestReviewers-multi-message')
+      || document.querySelector('[id*="BitbucketPullRequestReviewers-multi-message"]')
+      || document.querySelector('[data-testid="create-PR-reviewers"]');
+}
+
+let ensureScheduled = false;
+function scheduleEnsureButtons() {
+  if (ensureScheduled) return;
+  ensureScheduled = true;
+  requestAnimationFrame(() => {
+    ensureScheduled = false;
+    ensureButtons();
+  });
+}
+
+function ensureButtons() {
+  if (!isCreatePRPage()) {
+    const stale = document.querySelector('.pr-team-buttons');
+    if (stale) stale.remove();
+    return;
+  }
+
+  const insertionPoint = findInsertionPoint();
+  if (!insertionPoint) return;
+
+  const existing = document.querySelector('.pr-team-buttons');
+  if (existing && existing.parentNode === insertionPoint.parentNode) return;
+
+  createTeamButtons();
+}
+
+function isExtensionContextValid() {
+  try {
+    return typeof chrome !== 'undefined'
+        && !!chrome.runtime?.id
+        && !!chrome.storage?.sync;
+  } catch (e) {
+    return false;
+  }
+}
+
+let domObserver = null;
+function stopObserving() {
+  if (domObserver) {
+    domObserver.disconnect();
+    domObserver = null;
+  }
+  window.removeEventListener('popstate', scheduleEnsureButtons);
+}
+
+function startObserving() {
+  domObserver = new MutationObserver(scheduleEnsureButtons);
+  domObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+  window.addEventListener('popstate', scheduleEnsureButtons);
+  scheduleEnsureButtons();
+}
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', startObserving);
 } else {
-  init();
+  startObserving();
 }
